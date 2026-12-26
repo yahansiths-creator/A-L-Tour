@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Study Tracker, Pomodoro Timer, Syllabus Checklist & Past Paper Analytics built for Sri Lankan 2027 G.C.E. A/L students." />
+  <meta name="theme-color" content="#0d9488" />
+  <title>AL2027 Pulse — Sri Lankan A/L Study Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    // Apply saved theme immediately to avoid flash of wrong theme
+    (function () {
+      try {
+        var t = localStorage.getItem("al2027_theme_v1");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- ================= AUTH VIEW ================= -->
+  <section id="auth-view" class="auth-wrapper hidden" aria-label="Authentication">
+    <div class="auth-hero">
+      <div class="auth-brand">
+        <div class="auth-brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="auth-brand-name">AL2027 Pulse</div>
+          <div class="auth-brand-tag">Sri Lanka G.C.E. A/L Study Companion</div>
+        </div>
+      </div>
+
+      <div class="auth-hero-copy">
+        <h1>Master your 2027 A/L journey with calm, focused tracking.</h1>
+        <p>Plan your study hours, stay balanced across all 3 subjects, tick off NIE-aligned syllabus units, and watch your 2015–2026 past paper scores rise — all in a lightweight app built for fast mobile loading.</p>
+        <div class="auth-features">
+          <div class="auth-feat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div><strong>Pomodoro &amp; Stopwatch</strong>Tag every session by subject &amp; unit.</div>
+          </div>
+          <div class="auth-feat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+            <div><strong>Visual Analytics</strong>Balance donut, 7/30-day bars &amp; smart insights.</div>
+          </div>
+          <div class="auth-feat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <div><strong>Syllabus Checklists</strong>Pre-loaded units for all 5 A/L streams.</div>
+          </div>
+          <div class="auth-feat">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+            <div><strong>Past Papers (2015–2026)</strong>Track MCQ &amp; Essay marks with A/B/C/S bands.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-hero-foot">
+        <span>Target Exam: August 2027 · Offline-Ready PWA</span>
+        <span>Zero bloat · Low mobile data usage</span>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <button type="button" class="btn-icon btn-icon-bordered auth-theme-btn" data-action="toggle-theme" aria-label="Toggle dark or light mode" title="Toggle theme"></button>
+      <div class="auth-card">
+        <h2 id="auth-heading">Welcome back</h2>
+        <p class="muted small" id="auth-subheading">Sign in to continue tracking your 2027 A/L progress.</p>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tab-login" class="active" role="tab" aria-selected="true">Log In</button>
+          <button type="button" id="tab-signup" role="tab" aria-selected="false">Sign Up</button>
+        </div>
+
+        <button type="button" class="btn btn-outline-google" id="btn-google-auth">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="auth-divider">or use email</div>
+
+        <form id="auth-form" class="auth-form" novalidate>
+          <div class="field hidden" id="auth-name-field">
+            <label for="auth-name">Full Name</label>
+            <input id="auth-name" class="input" type="text" placeholder="e.g., Nethmi Silva" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="auth-email">Email Address</label>
+            <input id="auth-email" class="input" type="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" class="input" type="password" placeholder="At least 6 characters" autocomplete="current-password" required />
+          </div>
+          <p id="auth-error" class="field-error hidden" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="auth-submit-btn">Log In</button>
+        </form>
+
+        <div class="demo-callout">
+          <div>
+            <strong class="small" style="display:block;">Want to explore immediately?</strong>
+            <p>Load a sample Physical Science student profile.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-demo-login">Try Demo</button>
+        </div>
+        <p class="xs muted mt-12" style="text-align:center;">Data is saved privately on this device. You can export backups anytime in Settings.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ONBOARDING VIEW ================= -->
+  <section id="onboard-view" class="onboard-wrapper hidden" aria-label="Onboarding setup">
+    <div class="onboard-card">
+      <div class="step-dots">
+        <div class="step-dot active" id="ob-dot-1"></div>
+        <div class="step-dot" id="ob-dot-2"></div>
+      </div>
+
+      <div id="ob-step-1">
+        <span class="badge badge-teal mb-12">2027 A/L Setup · Step 1 of 2</span>
+        <h2 style="font-size:24px;">Choose your A/L Stream</h2>
+        <p class="muted mt-8">We'll automatically load your 3 main subjects and complete syllabus checklists.</p>
+        <div class="stream-grid" id="stream-grid"></div>
+        <div class="flex-between mt-16">
+          <button type="button" class="btn btn-ghost" id="ob-logout-btn">Sign out</button>
+          <button type="button" class="btn btn-primary" id="ob-next-btn">Next: Confirm Subjects</button>
+        </div>
+      </div>
+
+      <div id="ob-step-2" class="hidden">
+        <span class="badge badge-teal mb-12">2027 A/L Setup · Step 2 of 2</span>
+        <h2 style="font-size:24px;">Confirm subjects &amp; daily goal</h2>
+        <p class="muted mt-8" id="ob-stream-summary">Your 3 main subjects are ready — adjust if you take an optional subject.</p>
+
+        <div class="subject-preview-row" id="ob-subjects-row"></div>
+        <p id="ob-subject-err" class="field-error hidden mt-8"></p>
+
+        <div class="form-grid-2 mt-16">
+          <div class="field">
+            <label for="ob-goal">Daily Study Goal (hours)</label>
+            <input id="ob-goal" class="input" type="number" min="1" max="16" step="0.5" value="6" />
+          </div>
+          <div class="field">
+            <label for="ob-district">District (optional)</label>
+            <select id="ob-district" class="select"></select>
+          </div>
+        </div>
+
+        <label class="flex-row mt-16" style="cursor:pointer;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-subtle);">
+          <input id="ob-load-sample" type="checkbox" style="width:17px;height:17px;accent-color:var(--teal);" />
+          <span class="small"><strong>Load sample study logs &amp; past paper marks</strong> (recommended if you want to preview charts right away)</span>
+        </label>
+
+        <div class="flex-between mt-16">
+          <button type="button" class="btn btn-secondary" id="ob-back-btn">Back</button>
+          <button type="button" class="btn btn-primary btn-lg" id="ob-finish-btn">Start My 2027 A/L Plan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sidebar-brand-title">AL2027 Pulse</div>
+          <div class="sidebar-brand-sub" id="sb-stream-label">Physical Science</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard
+        </button>
+        <button type="button" class="nav-item" data-view="timer">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+          Study Timer
+          <span class="nav-pill hidden" id="sb-timer-pill">25:00</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analytics">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+          Analytics
+        </button>
+        <button type="button" class="nav-item" data-view="syllabus">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Syllabus
+        </button>
+        <button type="button" class="nav-item" data-view="papers">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m8 15 2-2 2 2 4-4"/></svg>
+          Past Papers
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-streak">
+          <svg class="flame-icon lit" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13.5 2s.5 3.5-2 6c0 0-1.2-1.8-1-3.5C7.2 7 5 10.4 5 13.7 5 18 8.2 21.5 12.2 21.5c3.9 0 6.8-3 6.8-7.2 0-4.4-3-7.6-5.5-12.3ZM12.3 19c-1.7 0-3-1.3-3-3.1 0-1.4.8-2.6 2-3.7 0 1.1.7 1.8.7 1.8 1.5-1.1 2-2.6 2-2.6 1 1.3 1.4 2.7 1.4 4.1 0 2-1.4 3.5-3.1 3.5Z"/>
+          </svg>
+          <div>
+            <strong id="sb-streak-text">0-day streak</strong>
+            <span id="sb-goal-text">Goal: 6h / day</span>
+          </div>
+        </div>
+        <button type="button" class="sidebar-user" data-action="go-settings">
+          <div class="avatar" id="sb-avatar">K</div>
+          <div class="sidebar-user-meta">
+            <strong id="sb-user-name">Student</strong>
+            <span id="sb-user-email">student@al2027.lk</span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-mobile-logo">
+            <div class="sidebar-logo" style="width:32px;height:32px;border-radius:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
+              </svg>
+            </div>
+          </div>
+          <h1 class="topbar-title" id="topbar-title">Dashboard</h1>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="live-timer-pill hidden" id="topbar-timer-pill" data-action="go-timer" title="Open active timer">
+            <span class="pulse-dot"></span>
+            <span id="topbar-timer-clock">00:00</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-manual-log">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="topbar-log-label">Manual Log</span>
+          </button>
+          <button type="button" class="btn-icon btn-icon-bordered" data-action="toggle-theme" aria-label="Toggle dark or light mode" title="Toggle theme"></button>
+          <button type="button" class="btn-icon btn-icon-bordered mobile-settings-btn" data-action="go-settings" aria-label="Profile and Settings" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- ========== VIEW: DASHBOARD ========== -->
+        <section id="view-dashboard" class="view-section">
+          <div id="dash-hero"></div>
+          <div id="dash-kpis" class="kpi-grid"></div>
+
+          <!-- Daily Goal Progress -->
+          <div class="card mb-18" id="dash-goal-card"></div>
+
+          <!-- Visual Charts Pair -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Subject Distribution</h3>
+                  <p class="card-subtitle">Maintain balanced focus across all 3 A/L subjects</p>
+                </div>
+                <span class="badge badge-sky" id="dash-balance-badge">Balanced</span>
+              </div>
+              <div id="dash-donut" class="chart-container"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Consistency Tracker</h3>
+                  <p class="card-subtitle">Daily study hours vs. target goal</p>
+                </div>
+                <div class="segmented" role="tablist">
+                  <button type="button" class="active" data-range-group="dash" data-range="7">7 Days</button>
+                  <button type="button" data-range-group="dash" data-range="30">30 Days</button>
+                </div>
+              </div>
+              <div id="dash-bar" class="chart-container"></div>
+            </div>
+          </div>
+
+          <!-- Smart Insights -->
+          <div class="card mb-18">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Smart Insights</h3>
+                <p class="card-subtitle">Personalized highlights from your study patterns &amp; syllabus</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-action="go-analytics">Full Analytics →</button>
+            </div>
+            <div id="dash-insights" class="insights-grid"></div>
+          </div>
+
+          <!-- Bottom Row: Recent Sessions + Syllabus Snapshot -->
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Recent Study Sessions</h3>
+                  <p class="card-subtitle">Latest logged Pomodoro, Stopwatch &amp; Manual hours</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="open-manual-log">+ Log Session</button>
+              </div>
+              <div id="dash-recent-sessions"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Syllabus Snapshot</h3>
+                  <p class="card-subtitle" id="dash-syl-sub">Overall completion</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-action="go-syllabus">Checklist →</button>
+              </div>
+              <div id="dash-syllabus-snap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: STUDY TIMER ========== -->
+        <section id="view-timer" class="view-section hidden">
+          <div class="timer-layout">
+            <div class="card timer-stage">
+              <div class="segmented" role="tablist" aria-label="Timer mode">
+                <button type="button" id="timer-mode-pomo" class="active" data-timer-mode="pomodoro">Pomodoro (25/5)</button>
+                <button type="button" id="timer-mode-sw" data-timer-mode="stopwatch">Stopwatch</button>
+              </div>
+
+              <div class="segmented mt-12" id="pomo-phase-tabs" role="tablist" aria-label="Pomodoro phase">
+                <button type="button" class="active" data-pomo-phase="work">Focus</button>
+                <button type="button" data-pomo-phase="short">Short Break</button>
+                <button type="button" data-pomo-phase="long">Long Break</button>
+              </div>
+
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring-svg" viewBox="0 0 260 260">
+                  <circle class="timer-ring-bg" cx="130" cy="130" r="114"></circle>
+                  <circle class="timer-ring-fg" id="timer-ring-fg" cx="130" cy="130" r="114"></circle>
+                </svg>
+                <div class="timer-ring-center">
+                  <div class="timer-phase" id="timer-phase-label">FOCUS SESSION</div>
+                  <div class="timer-display tabular" id="timer-display">25:00</div>
+                  <div class="timer-subject-tag" id="timer-subject-tag">Select subject &amp; unit</div>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button type="button" class="btn btn-primary btn-lg" id="timer-start-btn">Start</button>
+                <button type="button" class="btn btn-secondary btn-lg hidden" id="timer-pause-btn">Pause</button>
+                <button type="button" class="btn btn-secondary" id="timer-save-btn">Finish &amp; Log</button>
+                <button type="button" class="btn btn-ghost" id="timer-reset-btn">Reset</button>
+              </div>
+
+              <div class="pomo-dots" id="pomo-dots" title="Pomodoro focus rounds completed today"></div>
+              <p class="xs muted mt-8" id="timer-hint">Select a Subject and Unit before starting so every minute counts in your analytics.</p>
+            </div>
+
+            <div class="card timer-setup-card">
+              <div>
+                <h3 class="card-title">Session Target</h3>
+                <p class="card-subtitle">Required before starting the timer</p>
+              </div>
+              <div class="field">
+                <label for="timer-subject">Subject *</label>
+                <select id="timer-subject" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="timer-unit">Lesson / Unit *</label>
+                <select id="timer-unit" class="select"></select>
+              </div>
+              <p id="timer-validation-err" class="field-error hidden" role="alert"></p>
+              <div class="field">
+                <label for="timer-notes">Session Notes (optional)</label>
+                <textarea id="timer-notes" class="textarea" placeholder="e.g., Solving 2022–2024 structured questions..."></textarea>
+              </div>
+
+              <div id="pomo-preset-wrap">
+                <label class="small" style="font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Pomodoro Preset</label>
+                <div class="pomo-presets">
+                  <button type="button" class="pomo-preset-btn active" data-pomo-preset="25,5,15">Classic<br><span class="xs muted">25 / 5 min</span></button>
+                  <button type="button" class="pomo-preset-btn" data-pomo-preset="45,10,20">Deep Work<br><span class="xs muted">45 / 10 min</span></button>
+                  <button type="button" class="pomo-preset-btn" data-pomo-preset="50,10,25">A/L Sprint<br><span class="xs muted">50 / 10 min</span></button>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--border);padding-top:14px;" class="flex-between">
+                <span class="small muted">Studied earlier offline?</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="open-manual-log">+ Manual Log</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Today's Study Log</h3>
+                <p class="card-subtitle" id="timer-today-summary">0m logged today</p>
+              </div>
+            </div>
+            <div id="timer-today-list"></div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: ANALYTICS ========== -->
+        <section id="view-analytics" class="view-section hidden">
+          <div class="flex-between mb-16">
+            <div>
+              <h2 style="font-size:20px;">Visual Analytics &amp; Study Logs</h2>
+              <p class="muted small">Track consistency, subject balance, streaks, and export your logs anytime.</p>
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv">Export CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-manual-log">+ Manual Log</button>
+            </div>
+          </div>
+
+          <div id="analytics-insights" class="insights-grid mb-18"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Subject Balance Breakdown</h3>
+                  <p class="card-subtitle">Hours &amp; share across your 3 A/L subjects</p>
+                </div>
+                <span class="badge badge-teal" id="analytics-balance-badge">0% Balance</span>
+              </div>
+              <div id="analytics-donut" class="chart-container"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Daily Consistency</h3>
+                  <p class="card-subtitle">Compare daily effort against your target</p>
+                </div>
+                <div class="segmented" role="tablist">
+                  <button type="button" class="active" data-range-group="analytics" data-range="7">7 Days</button>
+                  <button type="button" data-range-group="analytics" data-range="30">30 Days</button>
+                </div>
+              </div>
+              <div id="analytics-bar" class="chart-container"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">All Study Sessions</h3>
+                <p class="card-subtitle" id="logs-count-label">0 sessions</p>
+              </div>
+              <div class="flex-row">
+                <select id="logs-filter-subject" class="select" style="width:auto;min-height:34px;font-size:13px;"></select>
+                <input id="logs-search" class="input" type="search" placeholder="Search unit or notes..." style="width:190px;min-height:34px;font-size:13px;" />
+              </div>
+            </div>
+            <div class="table-wrap" id="logs-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: SYLLABUS ========== -->
+        <section id="view-syllabus" class="view-section hidden">
+          <div class="card mb-18">
+            <div class="flex-between mb-12">
+              <div>
+                <h3 class="card-title">Overall Syllabus Completion</h3>
+                <p class="card-subtitle" id="syl-overall-meta">0 of 0 units completed</p>
+              </div>
+              <strong id="syl-overall-pct" class="tabular" style="font-size:24px;color:var(--teal);">0%</strong>
+            </div>
+            <div class="progress-track lg">
+              <div class="progress-fill" id="syl-overall-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="subj-progress-cards" id="syl-subj-cards"></div>
+
+          <div class="card">
+            <div class="unit-toolbar">
+              <div class="flex-row">
+                <h3 class="card-title" id="syl-active-title">Syllabus Checklist</h3>
+                <div class="segmented" role="tablist">
+                  <button type="button" class="active" data-syl-filter="all">All</button>
+                  <button type="button" data-syl-filter="pending">Pending</button>
+                  <button type="button" data-syl-filter="done">Done</button>
+                  <button type="button" data-syl-filter="flagged">Revision ★</button>
+                </div>
+              </div>
+              <div class="flex-row">
+                <input id="syl-search" class="input" type="search" placeholder="Filter units..." style="width:180px;min-height:34px;font-size:13px;" />
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-unit">+ Add Unit</button>
+              </div>
+            </div>
+            <div id="syl-unit-list" class="unit-list"></div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: PAST PAPERS ========== -->
+        <section id="view-papers" class="view-section hidden">
+          <div class="flex-between mb-16">
+            <div>
+              <h2 style="font-size:20px;">Past Paper Marks Tracker (2015–2026)</h2>
+              <p class="muted small">Log MCQ &amp; Essay marks to track your progression against A/L grade bands.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-open-paper-modal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              Log Paper Marks
+            </button>
+          </div>
+
+          <div class="kpi-grid" id="papers-kpis"></div>
+
+          <div class="card mb-18">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Score Progression Over Time</h3>
+                <p class="card-subtitle">Reference bands: A ≥ 75% · B ≥ 65% · C ≥ 55% · S ≥ 40%</p>
+              </div>
+              <div class="flex-row">
+                <select id="paper-chart-subject" class="select" style="width:auto;min-height:34px;font-size:13px;"></select>
+                <div class="segmented" id="paper-metric-tabs">
+                  <button type="button" class="active" data-paper-metric="total">Overall</button>
+                  <button type="button" data-paper-metric="split">MCQ vs Essay</button>
+                </div>
+              </div>
+            </div>
+            <div id="paper-line-chart" class="chart-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Logged Past Papers</h3>
+                <p class="card-subtitle" id="papers-table-count">0 entries</p>
+              </div>
+              <select id="paper-table-filter" class="select" style="width:auto;min-height:34px;font-size:13px;"></select>
+            </div>
+            <div class="table-wrap" id="papers-table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: SETTINGS ========== -->
+        <section id="view-settings" class="view-section hidden">
+          <div class="settings-grid">
+            <div class="card">
+              <h3 class="card-title mb-12">Profile &amp; Exam Target</h3>
+              <form id="settings-profile-form" class="auth-form">
+                <div class="field">
+                  <label for="set-name">Display Name</label>
+                  <input id="set-name" class="input" type="text" required />
+                </div>
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="set-district">District</label>
+                    <select id="set-district" class="select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="set-goal">Daily Goal (hours)</label>
+                    <input id="set-goal" class="input" type="number" min="1" max="16" step="0.5" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="set-exam-date">2027 A/L Exam Target Date</label>
+                  <input id="set-exam-date" class="input" type="date" required />
+                  <span class="field-hint">Default is August 2, 2027. Update once the Dept. of Examinations confirms the timetable.</span>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile Settings</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title mb-12">A/L Stream &amp; Subjects</h3>
+              <form id="settings-stream-form" class="auth-form">
+                <div class="field">
+                  <label for="set-stream">A/L Stream</label>
+                  <select id="set-stream" class="select"></select>
+                </div>
+                <div id="set-subjects-container" class="auth-form"></div>
+                <p id="set-subjects-err" class="field-error hidden"></p>
+                <button type="submit" class="btn btn-secondary">Update Stream &amp; Subjects</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title mb-12">Appearance &amp; Backup</h3>
+              <div class="flex-between mb-16" style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-subtle);">
+                <div>
+                  <strong class="small" style="display:block;">Theme Mode</strong>
+                  <span class="xs muted">Switch between distraction-free Light &amp; Dark modes.</span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-theme">Toggle Theme</button>
+              </div>
+              <div class="flex-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">Export JSON Backup</button>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  Import Backup
+                  <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+                </label>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-load-sample-data">Load Sample Data</button>
+              </div>
+              <p class="xs muted mt-12">Export backups before clearing browser data or switching phones.</p>
+            </div>
+
+            <div class="card danger-zone">
+              <h3 class="card-title mb-12" style="color:var(--rose);">Account &amp; Data</h3>
+              <p class="small muted mb-16">Signing out keeps your saved data securely on this device for your next login.</p>
+              <div class="flex-row">
+                <button type="button" class="btn btn-secondary" id="btn-logout">Log Out</button>
+                <button type="button" class="btn btn-danger" id="btn-clear-data">Reset Study Data</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile navigation" id="bottom-nav">
+      <button type="button" class="active" data-view="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Home
+      </button>
+      <button type="button" data-view="timer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+        Timer
+      </button>
+      <button type="button" data-view="analytics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+        Stats
+      </button>
+      <button type="button" data-view="syllabus">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Syllabus
+      </button>
+      <button type="button" data-view="papers">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m8 15 2-2 2 2 4-4"/></svg>
+        Papers
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= MODAL: MANUAL STUDY LOG ================= -->
+  <div id="modal-manual-log" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ml-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="ml-title">Manual Study Log</h3>
+        <button type="button" class="btn-icon" data-close-modal="modal-manual-log" aria-label="Close">✕</button>
+      </div>
+      <form id="manual-log-form" class="auth-form">
+        <input type="hidden" id="ml-edit-id" />
+        <div class="field">
+          <label for="ml-subject">Subject *</label>
+          <select id="ml-subject" class="select" required></select>
+        </div>
+        <div class="field">
+          <label for="ml-unit">Lesson / Unit *</label>
+          <select id="ml-unit" class="select" required></select>
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="ml-hours">Hours</label>
+            <input id="ml-hours" class="input" type="number" min="0" max="16" value="1" />
+          </div>
+          <div class="field">
+            <label for="ml-mins">Minutes</label>
+            <input id="ml-mins" class="input" type="number" min="0" max="59" value="30" />
+          </div>
+          <div class="field">
+            <label for="ml-date">Date *</label>
+            <input id="ml-date" class="input" type="date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ml-notes">Short Notes</label>
+          <textarea id="ml-notes" class="textarea" placeholder="What did you cover or practice?"></textarea>
+        </div>
+        <p id="ml-error" class="field-error hidden"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-manual-log">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="ml-submit-btn">Save Study Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PAST PAPER MARKS ================= -->
+  <div id="modal-paper-log" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pp-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="pp-title">Log Past Paper Marks</h3>
+        <button type="button" class="btn-icon" data-close-modal="modal-paper-log" aria-label="Close">✕</button>
+      </div>
+      <form id="paper-log-form" class="auth-form">
+        <input type="hidden" id="pp-edit-id" />
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pp-subject">Subject *</label>
+            <select id="pp-subject" class="select" required></select>
+          </div>
+          <div class="field">
+            <label for="pp-year">Exam Year (2015–2026) *</label>
+            <select id="pp-year" class="select" required></select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label id="pp-p1-label" for="pp-p1-raw">MCQ Raw Mark</label>
+            <div class="flex-row" style="flex-wrap:nowrap;">
+              <input id="pp-p1-raw" class="input" type="number" min="0" step="0.5" placeholder="e.g., 38" required />
+              <span class="muted small" style="white-space:nowrap;">/ <span id="pp-p1-max">50</span></span>
+            </div>
+            <span class="field-hint" id="pp-p1-pct">0%</span>
+          </div>
+          <div class="field">
+            <label id="pp-p2-label" for="pp-p2-raw">Essay &amp; Structured</label>
+            <div class="flex-row" style="flex-wrap:nowrap;">
+              <input id="pp-p2-raw" class="input" type="number" min="0" step="0.5" placeholder="e.g., 72" required />
+              <span class="muted small" style="white-space:nowrap;">/ <span id="pp-p2-max">100</span></span>
+            </div>
+            <span class="field-hint" id="pp-p2-pct">0%</span>
+          </div>
+        </div>
+        <div style="padding:11px 14px;border-radius:var(--radius-md);background:var(--bg-subtle);border:1px solid var(--border);" class="flex-between">
+          <span class="small muted">Calculated Overall Score</span>
+          <div class="flex-row">
+            <strong id="pp-preview-total" class="tabular" style="font-size:18px;">0%</strong>
+            <span id="pp-preview-grade" class="grade-pill grade-W">W</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pp-notes">Notes / Weak Areas</label>
+          <textarea id="pp-notes" class="textarea" placeholder="e.g., Missed electrostatics Q6, revise time management"></textarea>
+        </div>
+        <p id="pp-error" class="field-error hidden"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-paper-log">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="pp-submit-btn">Save Paper Marks</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD CUSTOM SYLLABUS UNIT ================= -->
+  <div id="modal-add-unit" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="au-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="au-title">Add Custom Unit / Lesson</h3>
+        <button type="button" class="btn-icon" data-close-modal="modal-add-unit" aria-label="Close">✕</button>
+      </div>
+      <form id="add-unit-form" class="auth-form">
+        <div class="field">
+          <label for="au-subject">Subject</label>
+          <select id="au-subject" class="select"></select>
+        </div>
+        <div class="field">
+          <label for="au-name">Unit / Sub-topic Name *</label>
+          <input id="au-name" class="input" type="text" placeholder="e.g., Organic Conversions Revision" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-add-unit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Checklist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: GOOGLE AUTH ACCOUNT PICKER ================= -->
+  <div id="modal-google-auth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ga-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="ga-title">Sign in with Google</h3>
+        <button type="button" class="btn-icon" data-close-modal="modal-google-auth" aria-label="Close">✕</button>
+      </div>
+      <p class="small muted mb-12">Local Google Auth preview — pick an account below or enter your Google email to simulate OAuth sign-in on this device.</p>
+      <div class="auth-form">
+        <button type="button" class="google-acct-btn" data-g-name="Kavindu Perera" data-g-email="kavindu.perera@gmail.com">
+          <div class="avatar">K</div>
+          <div>
+            <strong class="small" style="display:block;">Kavindu Perera</strong>
+            <span class="xs muted">kavindu.perera@gmail.com</span>
+          </div>
+        </button>
+        <button type="button" class="google-acct-btn" data-g-name="Nethmi Jayawardena" data-g-email="nethmi.j@gmail.com">
+          <div class="avatar" style="background:linear-gradient(135deg,#0284c7,#6366f1);">N</div>
+          <div>
+            <strong class="small" style="display:block;">Nethmi Jayawardena</strong>
+            <span class="xs muted">nethmi.j@gmail.com</span>
+          </div>
+        </button>
+        <div class="auth-divider" style="margin:6px 0;">or use another Google account</div>
+        <form id="google-custom-form" class="auth-form">
+          <div class="field">
+            <label for="ga-custom-name">Full Name</label>
+            <input id="ga-custom-name" class="input" type="text" placeholder="Your name" required />
+          </div>
+          <div class="field">
+            <label for="ga-custom-email">Google Email</label>
+            <input id="ga-custom-email" class="input" type="email" placeholder="yourname@gmail.com" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Continue with Google</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Lightweight Scripts (Zero external dependencies) -->
+  <script src="./js/syllabus-data.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/timer.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "AL2027 Pulse — Sri Lankan A/L Study Tracker",
+  "short_name": "AL2027 Pulse",
+  "description": "Study tracker, Pomodoro timer, syllabus checklist, and past paper analytics for Sri Lankan 2027 G.C.E. A/L students.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
